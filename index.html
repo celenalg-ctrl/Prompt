@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PROMPT_LAB // ГОСПОДАРСЬКА ЮРИСДИКЦІЯ</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+
+:root {
+  --gold:   #ffb700;
+  --gold2:  #ffd460;
+  --green:  #39ff14;
+  --red:    #ff2d55;
+  --cyan:   #00d4ff;
+  --bg:     #0b0800;
+  --bg2:    #130f00;
+  --bg3:    #1a1400;
+  --border: rgba(255,183,0,0.18);
+  --text:   #fff8e0;
+  --muted:  #7a6a30;
+}
+
+html { scroll-behavior:smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Rajdhani', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+  cursor: crosshair;
+}
+
+body::after {
+  content:''; position:fixed; inset:0;
+  background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.09) 2px, rgba(0,0,0,0.09) 4px);
+  pointer-events:none; z-index:9999;
+}
+
+.bg-grid {
+  position:fixed; inset:0; z-index:0; pointer-events:none;
+  background-image:
+    linear-gradient(rgba(255,183,0,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,183,0,0.04) 1px, transparent 1px);
+  background-size:50px 50px;
+  animation: gridPulse 8s ease-in-out infinite;
+}
+@keyframes gridPulse { 0%,100%{opacity:0.6;} 50%{opacity:1;} }
+
+.particles { position:fixed; inset:0; pointer-events:none; z-index:1; overflow:hidden; }
+.particle {
+  position:absolute; border-radius:50%; opacity:0;
+  animation: pfloat linear infinite;
+}
+@keyframes pfloat {
+  0%{transform:translateY(100vh) translateX(0);opacity:0;}
+  10%{opacity:0.5;} 90%{opacity:0.2;}
+  100%{transform:translateY(-20px) translateX(var(--drift));opacity:0;}
+}
+
+.corner { position:fixed; width:60px; height:60px; pointer-events:none; z-index:100; }
+.corner::before,.corner::after { content:''; position:absolute; background:var(--gold); }
+.corner::before { width:2px; height:40px; }
+.corner::after  { width:40px; height:2px; }
+.corner.tl{top:16px;left:16px;}   .corner.tl::before{top:0;left:0;} .corner.tl::after{top:0;left:0;}
+.corner.tr{top:16px;right:16px;transform:scaleX(-1);}  .corner.tr::before{top:0;left:0;} .corner.tr::after{top:0;left:0;}
+.corner.bl{bottom:16px;left:16px;transform:scaleY(-1);}  .corner.bl::before{top:0;left:0;} .corner.bl::after{top:0;left:0;}
+.corner.br{bottom:16px;right:16px;transform:scale(-1);}  .corner.br::before{top:0;left:0;} .corner.br::after{top:0;left:0;}
+
+.app { position:relative; z-index:10; max-width:900px; margin:0 auto; padding:30px 20px 80px; }
+
+/* ── HEADER ── */
+header { text-align:center; padding:40px 0 38px; }
+.sys-label {
+  font-family:'Share Tech Mono',monospace; font-size:11px; letter-spacing:4px; color:var(--muted);
+  margin-bottom:12px; animation:blinkAnim 2s step-end infinite;
+}
+@keyframes blinkAnim { 50%{opacity:0.3;} }
+.logo-row { display:flex; align-items:center; justify-content:center; gap:16px; margin-bottom:6px; }
+.logo-dash   { flex:1; max-width:80px; height:1px; background:linear-gradient(90deg,transparent,var(--gold)); }
+.logo-dash.r { background:linear-gradient(90deg,var(--gold),transparent); }
+h1 {
+  font-family:'Orbitron',sans-serif; font-size:clamp(1.3rem,4vw,2.4rem); font-weight:900; letter-spacing:3px;
+  color:var(--gold); text-shadow:0 0 30px rgba(255,183,0,0.65);
+  animation:glitch 7s infinite;
+}
+@keyframes glitch {
+  0%,93%,100%{text-shadow:0 0 30px rgba(255,183,0,0.65);transform:none;}
+  94%{transform:translateX(-2px);text-shadow:-2px 0 var(--red),2px 0 var(--cyan);}
+  95%{transform:translateX(2px); text-shadow:2px 0 var(--red),-2px 0 var(--cyan);}
+  96%{transform:none;}
+}
+.subtitle { font-family:'Share Tech Mono',monospace; font-size:11px; color:var(--muted); letter-spacing:2px; margin-top:10px; }
+
+/* ── STATUS BAR ── */
+.status-bar {
+  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;
+  border:1px solid var(--border); background:var(--bg2);
+  padding:10px 20px; margin-bottom:28px;
+  font-family:'Share Tech Mono',monospace; font-size:11px;
+  position:relative; overflow:hidden;
+}
+.status-bar::before {
+  content:''; position:absolute; top:0; left:-100%; width:100%; height:100%;
+  background:linear-gradient(90deg,transparent,rgba(255,183,0,0.05),transparent);
+  animation:scanMove 4s linear infinite;
+}
+@keyframes scanMove { to{left:200%;} }
+.status-item { display:flex; align-items:center; gap:6px; color:var(--muted); }
+.status-dot { width:6px; height:6px; border-radius:50%; background:var(--gold); animation:dotPulse 1.5s ease-in-out infinite; }
+@keyframes dotPulse { 0%,100%{opacity:1;box-shadow:0 0 6px var(--gold);} 50%{opacity:0.3;box-shadow:none;} }
+.status-val { color:var(--gold); }
+
+.section-title {
+  font-family:'Share Tech Mono',monospace; font-size:10px; letter-spacing:3px; color:var(--muted);
+  margin-bottom:12px; display:flex; align-items:center; gap:10px;
+}
+.section-title::after { content:''; flex:1; height:1px; background:linear-gradient(90deg,var(--border),transparent); }
+
+/* ── TASK GRID ── */
+.tasks-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:10px; margin-bottom:28px; }
+.task-btn {
+  background:rgba(255,183,0,0.02); border:1px solid var(--border);
+  padding:16px 18px; cursor:pointer; text-align:left;
+  font-family:'Rajdhani',sans-serif; transition:all 0.2s;
+  position:relative; overflow:hidden;
+}
+.task-btn::before { content:''; position:absolute; left:0; top:0; bottom:0; width:0; background:rgba(255,183,0,0.05); transition:width 0.3s; }
+.task-btn:hover::before { width:100%; }
+.task-btn:hover  { border-color:rgba(255,183,0,0.55); box-shadow:inset 3px 0 0 var(--gold); }
+.task-btn.active { border-color:var(--gold); background:rgba(255,183,0,0.07); box-shadow:inset 3px 0 0 var(--gold),0 0 18px rgba(255,183,0,0.12); }
+.task-num   { font-family:'Share Tech Mono',monospace; font-size:9px; color:var(--muted); letter-spacing:2px; margin-bottom:6px; }
+.task-title { font-size:0.95rem; font-weight:700; color:var(--text); margin-bottom:4px; line-height:1.3; }
+.task-tag {
+  display:inline-block; font-family:'Share Tech Mono',monospace; font-size:8px;
+  padding:2px 8px; letter-spacing:1px; border:1px solid; border-radius:1px; margin-top:4px;
+}
+.tag-contract  { color:var(--gold);  border-color:rgba(255,183,0,0.35);  background:rgba(255,183,0,0.06); }
+.tag-corp      { color:var(--cyan);  border-color:rgba(0,212,255,0.3);   background:rgba(0,212,255,0.05); }
+.tag-bankrupt  { color:var(--red);   border-color:rgba(255,45,85,0.3);   background:rgba(255,45,85,0.05); }
+.tag-ip        { color:var(--green); border-color:rgba(57,255,20,0.3);   background:rgba(57,255,20,0.05); }
+.tag-enforce   { color:var(--gold2); border-color:rgba(255,212,96,0.3);  background:rgba(255,212,96,0.05); }
+
+/* ── TASK DESC ── */
+.task-desc-box {
+  display:none; border:1px solid var(--border); background:var(--bg2);
+  padding:24px; margin-bottom:24px; position:relative; overflow:hidden;
+  animation:slideIn 0.3s ease both;
+}
+@keyframes slideIn { from{opacity:0;transform:translateY(-10px);} to{opacity:1;transform:none;} }
+.task-desc-box.show { display:block; }
+.task-desc-box::before { content:''; position:absolute; top:0; left:0; right:0; height:1px; background:linear-gradient(90deg,transparent,var(--gold),transparent); }
+.desc-label { font-family:'Share Tech Mono',monospace; font-size:9px; letter-spacing:2px; color:var(--gold); margin-bottom:10px; }
+.desc-text  { font-size:0.95rem; line-height:1.7; color:#e0cc88; }
+.desc-goal  { margin-top:12px; padding:10px 14px; border-left:2px solid var(--gold2); background:rgba(255,183,0,0.05); font-size:0.88rem; color:#ffe07a; line-height:1.6; }
+.desc-goal strong { font-family:'Share Tech Mono',monospace; font-size:9px; letter-spacing:1px; display:block; margin-bottom:4px; color:var(--gold2); }
+
+/* ── PROMPT INPUT ── */
+.input-wrap {
+  border:1px solid var(--border); background:var(--bg2);
+  padding:24px; margin-bottom:20px; position:relative;
+}
+.input-wrap::before { content:''; position:absolute; top:0; left:0; right:0; height:1px; background:linear-gradient(90deg,var(--gold),var(--gold2),transparent); }
+.input-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+.input-label  { font-family:'Share Tech Mono',monospace; font-size:10px; letter-spacing:2px; color:var(--gold); }
+.char-counter { font-family:'Share Tech Mono',monospace; font-size:10px; color:var(--muted); }
+.char-counter span { color:var(--gold); }
+
+.prompt-field {
+  width:100%; min-height:160px; resize:vertical;
+  background:rgba(0,0,0,0.45); border:1px solid rgba(255,183,0,0.12);
+  color:var(--text); font-family:'Share Tech Mono',monospace; font-size:13px;
+  line-height:1.7; padding:14px 16px; outline:none; transition:border-color 0.2s;
+  caret-color:var(--gold);
+}
+.prompt-field:focus { border-color:rgba(255,183,0,0.42); box-shadow:0 0 16px rgba(255,183,0,0.07); }
+.prompt-field::placeholder { color:var(--muted); }
+
+.tips-row { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
+.tip-chip {
+  font-family:'Share Tech Mono',monospace; font-size:9px; letter-spacing:1px;
+  padding:4px 10px; border:1px solid rgba(255,183,0,0.18); color:var(--muted);
+  cursor:pointer; transition:all 0.2s; background:rgba(0,0,0,0.2);
+}
+.tip-chip:hover { border-color:var(--gold); color:var(--gold); background:rgba(255,183,0,0.06); }
+
+/* ── BUTTONS ── */
+.submit-row { display:flex; align-items:center; gap:16px; margin-bottom:28px; }
+.btn-analyze {
+  position:relative; overflow:hidden;
+  font-family:'Orbitron',sans-serif; font-size:12px; font-weight:700; letter-spacing:3px;
+  color:var(--bg); background:var(--gold); border:none; padding:14px 36px;
+  cursor:pointer; transition:all 0.2s;
+  clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));
+}
+.btn-analyze::before {
+  content:''; position:absolute; inset:0;
+  background:linear-gradient(90deg,transparent 30%,rgba(255,255,255,0.3),transparent 70%);
+  transform:translateX(-100%); transition:transform 0.4s;
+}
+.btn-analyze:hover::before { transform:translateX(100%); }
+.btn-analyze:hover { background:#fff; box-shadow:0 0 32px rgba(255,183,0,0.5); }
+.btn-analyze:disabled { background:var(--muted); cursor:not-allowed; color:#000; }
+.btn-clear {
+  font-family:'Share Tech Mono',monospace; font-size:10px; letter-spacing:2px;
+  background:transparent; border:1px solid rgba(255,45,85,0.35); color:var(--red);
+  padding:14px 20px; cursor:pointer; transition:all 0.2s;
+}
+.btn-clear:hover { background:rgba(255,45,85,0.08); border-color:var(--red); }
+.hint-text { font-family:'Share Tech Mono',monospace; font-size:10px; color:var(--muted); }
+
+/* ── LOADING ── */
+.loading {
+  display:none; border:1px solid var(--border); background:var(--bg2);
+  padding:32px; text-align:center; margin-bottom:24px;
+}
+.loading.show { display:block; animation:slideIn 0.3s ease; }
+.load-label { font-family:'Share Tech Mono',monospace; font-size:11px; letter-spacing:3px; color:var(--gold); margin-bottom:20px; }
+.load-bar { height:3px; background:rgba(255,183,0,0.1); position:relative; overflow:hidden; margin-bottom:12px; }
+.load-bar::after {
+  content:''; position:absolute; top:0; left:-40%; width:40%; height:100%;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent);
+  animation:loadAnim 1.2s linear infinite;
+}
+@keyframes loadAnim { to{left:140%;} }
+.load-steps { display:flex; flex-direction:column; gap:6px; margin-top:16px; }
+.load-step { font-family:'Share Tech Mono',monospace; font-size:10px; color:var(--muted); letter-spacing:1px; text-align:left; opacity:0; }
+.load-step.active { color:var(--gold); opacity:1; animation:stepIn 0.3s ease; }
+.load-step.done   { color:var(--muted); opacity:0.5; }
+@keyframes stepIn { from{opacity:0;transform:translateX(-8px);} to{opacity:1;transform:none;} }
+
+/* ── RESULT ── */
+.result-panel {
+  display:none; border:1px solid var(--border); background:var(--bg2);
+  padding:28px; margin-bottom:24px; position:relative; overflow:hidden;
+}
+.result-panel.show { display:block; animation:slideIn 0.5s ease; }
+.result-panel::before { content:''; position:absolute; top:0; left:0; right:0; height:1px; background:linear-gradient(90deg,transparent,var(--gold),var(--gold2),transparent); }
+
+.score-header { display:flex; align-items:center; gap:24px; margin-bottom:24px; padding-bottom:20px; border-bottom:1px solid var(--border); flex-wrap:wrap; }
+.score-big { font-family:'Orbitron',sans-serif; font-size:4rem; font-weight:900; line-height:1; min-width:120px; text-align:center; }
+.score-100 { color:var(--green);  text-shadow:0 0 30px rgba(57,255,20,0.6); }
+.score-80  { color:var(--gold);   text-shadow:0 0 30px rgba(255,183,0,0.6); }
+.score-60  { color:var(--gold2);  text-shadow:0 0 20px rgba(255,212,96,0.4); }
+.score-low { color:var(--red);    text-shadow:0 0 20px rgba(255,45,85,0.4); }
+.score-info { flex:1; min-width:200px; }
+.score-level  { font-family:'Orbitron',sans-serif; font-size:1rem; font-weight:700; margin-bottom:6px; }
+.score-verdict { font-size:0.9rem; line-height:1.5; color:#c8b870; }
+
+.criteria-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px; margin-bottom:24px; }
+.criterion { border:1px solid var(--border); background:rgba(0,0,0,0.2); padding:14px; }
+.crit-name { font-family:'Share Tech Mono',monospace; font-size:9px; letter-spacing:1px; color:var(--muted); margin-bottom:8px; }
+.crit-score-row { display:flex; align-items:center; gap:10px; margin-bottom:8px; }
+.crit-num { font-family:'Orbitron',monospace; font-size:1.4rem; font-weight:700; min-width:36px; }
+.crit-bar { flex:1; height:3px; background:rgba(255,255,255,0.07); }
+.crit-fill { height:100%; border-radius:1px; transition:width 1s cubic-bezier(0.23,1,0.32,1); }
+.fill-great { background:linear-gradient(90deg,var(--green),var(--gold)); box-shadow:0 0 6px var(--green); }
+.fill-good  { background:linear-gradient(90deg,var(--gold),var(--gold2)); box-shadow:0 0 6px var(--gold); }
+.fill-ok    { background:var(--gold2); }
+.fill-bad   { background:var(--red); box-shadow:0 0 6px var(--red); }
+.crit-comment { font-size:0.8rem; color:var(--muted); line-height:1.4; }
+
+.result-section { margin-bottom:20px; }
+.res-label { font-family:'Share Tech Mono',monospace; font-size:9px; letter-spacing:2px; color:var(--gold); margin-bottom:10px; display:flex; align-items:center; gap:8px; }
+.res-label::after { content:''; flex:1; height:1px; background:linear-gradient(90deg,var(--border),transparent); }
+.res-content { font-size:0.92rem; line-height:1.7; color:#c8b870; }
+
+.pros-cons { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.pc-box { border:1px solid; padding:14px; }
+.pc-box.pros { border-color:rgba(57,255,20,0.2);  background:rgba(57,255,20,0.03); }
+.pc-box.cons { border-color:rgba(255,45,85,0.2);   background:rgba(255,45,85,0.03); }
+.pc-title { font-family:'Share Tech Mono',monospace; font-size:9px; letter-spacing:2px; margin-bottom:10px; }
+.pc-box.pros .pc-title { color:var(--green); }
+.pc-box.cons .pc-title { color:var(--red); }
+.pc-list { list-style:none; display:flex; flex-direction:column; gap:6px; }
+.pc-list li { font-size:0.85rem; line-height:1.4; color:#c8b870; display:flex; gap:8px; }
+.pc-list li::before { flex-shrink:0; margin-top:2px; }
+.pros .pc-list li::before { content:'✓'; color:var(--green); }
+.cons .pc-list li::before { content:'✗'; color:var(--red); }
+
+.improved-box {
+  border:1px solid rgba(255,183,0,0.22); background:rgba(255,183,0,0.03);
+  padding:16px; font-family:'Share Tech Mono',monospace; font-size:12px;
+  line-height:1.7; color:#e8d080; white-space:pre-wrap; word-break:break-word;
+  position:relative;
+}
+.copy-btn {
+  position:absolute; top:8px; right:8px;
+  font-family:'Share Tech Mono',monospace; font-size:9px; letter-spacing:1px;
+  background:rgba(0,0,0,0.5); border:1px solid var(--border); color:var(--muted);
+  padding:4px 10px; cursor:pointer; transition:all 0.2s;
+}
+.copy-btn:hover { border-color:var(--gold); color:var(--gold); }
+
+.history-wrap { margin-top:40px; }
+.history-item {
+  border:1px solid var(--border); background:var(--bg2); padding:14px 18px;
+  margin-bottom:8px; display:flex; align-items:center; gap:16px; cursor:pointer;
+  transition:all 0.2s; font-family:'Share Tech Mono',monospace; font-size:11px;
+}
+.history-item:hover { border-color:rgba(255,183,0,0.3); background:rgba(255,183,0,0.03); }
+.hist-score { font-family:'Orbitron',monospace; font-size:1.1rem; font-weight:700; min-width:48px; }
+.hist-task  { color:var(--muted); flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.hist-time  { color:var(--muted); font-size:9px; }
+
+.attempt-badge { display:inline-flex; align-items:center; gap:8px; font-family:'Share Tech Mono',monospace; font-size:11px; color:var(--muted); }
+.attempt-badge span { color:var(--gold); font-size:14px; }
+
+@media(max-width:600px){
+  .pros-cons { grid-template-columns:1fr; }
+  .score-header { flex-direction:column; }
+}
+</style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<div class="particles" id="particles"></div>
+<div class="corner tl"></div><div class="corner tr"></div>
+<div class="corner bl"></div><div class="corner br"></div>
+
+<div class="app">
+  <header>
+    <div class="sys-label">// COMMERCIAL_COURT_AI_TRAINING_SYSTEM • v1.0.0</div>
+    <div class="logo-row">
+      <div class="logo-dash"></div>
+      <h1>PROMPT_LAB // ГСП</h1>
+      <div class="logo-dash r"></div>
+    </div>
+    <div class="subtitle">// ТРЕНАЖЕР ПРОМПТІВ • ГОСПОДАРСЬКА ЮРИСДИКЦІЯ //</div>
+  </header>
+
+  <div class="status-bar">
+    <div class="status-item"><span class="status-dot"></span> СИСТЕМА <span class="status-val">АКТИВНА</span></div>
+    <div class="status-item">ЗАВДАНЬ: <span class="status-val">5</span></div>
+    <div class="status-item">СЕСІЯ: <span class="status-val" id="sessionLabel">001</span></div>
+    <div class="status-item attempt-badge">СПРОБ: <span id="attemptCount">0</span></div>
+  </div>
+
+  <div class="section-title">// 01 — ОБЕРІТЬ ЗАВДАННЯ</div>
+  <div class="tasks-grid" id="tasksGrid"></div>
+
+  <div class="task-desc-box" id="taskDesc">
+    <div class="desc-label">// УМОВА ЗАВДАННЯ</div>
+    <div class="desc-text" id="descText"></div>
+    <div class="desc-goal">
+      <strong>// ВАШЕ ЗАВДАННЯ</strong>
+      <span id="descGoal"></span>
+    </div>
+  </div>
+
+  <div class="section-title">// 02 — ВВЕДІТЬ ПРОМПТ</div>
+  <div class="input-wrap">
+    <div class="input-header">
+      <span class="input-label">// PROMPT_INPUT</span>
+      <span class="char-counter">СИМВОЛІВ: <span id="charCount">0</span></span>
+    </div>
+    <textarea class="prompt-field" id="promptField"
+      placeholder="Введіть ваш промпт тут...&#10;&#10;Підказка: вкажіть роль ШІ, опишіть суть спору, назвіть потрібні норми ГПК/ГКУ та бажаний формат відповіді."></textarea>
+    <div class="tips-row">
+      <div class="tip-chip" onclick="insertTip('Ти — суддя господарського суду з досвідом')">+ РОЛЬ</div>
+      <div class="tip-chip" onclick="insertTip('Проаналізуй наступний господарський спір:')">+ КОНТЕКСТ</div>
+      <div class="tip-chip" onclick="insertTip('Посилайся на норми ГПК та ГКУ України')">+ НОРМИ ГПК</div>
+      <div class="tip-chip" onclick="insertTip('Врахуй практику Верховного Суду у складі КГС')">+ ПРАКТИКА ВС</div>
+      <div class="tip-chip" onclick="insertTip('Відповідь оформи у структурі: 1) Встановлені факти 2) Правова позиція 3) Висновок')">+ ФОРМАТ</div>
+      <div class="tip-chip" onclick="insertTip('Обґрунтуй підстави для задоволення/відмови у позові')">+ ОБҐРУНТ.</div>
+    </div>
+  </div>
+
+  <div class="submit-row">
+    <button class="btn-analyze" id="btnAnalyze" onclick="analyze()">// АНАЛІЗУВАТИ ПРОМПТ</button>
+    <button class="btn-clear" onclick="clearAll()">ОЧИСТИТИ</button>
+    <span class="hint-text">↑ ШІ оцінить якість вашого промпту</span>
+  </div>
+
+  <div class="loading" id="loading">
+    <div class="load-label">// АНАЛІЗ ПРОМПТУ...</div>
+    <div class="load-bar"></div>
+    <div class="load-steps">
+      <div class="load-step" id="step1">› РОЗБІР СТРУКТУРИ ПРОМПТУ...</div>
+      <div class="load-step" id="step2">› ОЦІНКА ЧІТКОСТІ ТА ГОСПОДАРСЬКОГО КОНТЕКСТУ...</div>
+      <div class="load-step" id="step3">› ПЕРЕВІРКА ВІДПОВІДНОСТІ НОРМАМ ГПК/ГКУ...</div>
+      <div class="load-step" id="step4">› ГЕНЕРАЦІЯ РЕКОМЕНДАЦІЙ...</div>
+      <div class="load-step" id="step5">› ФОРМУВАННЯ ПОКРАЩЕНОГО ПРОМПТУ...</div>
+    </div>
+  </div>
+
+  <div class="result-panel" id="resultPanel">
+    <div class="score-header">
+      <div>
+        <div style="font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--muted);margin-bottom:4px;">ЗАГАЛЬНИЙ БАЛ</div>
+        <div class="score-big" id="scoreBig">—</div>
+        <div style="font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--muted);margin-top:4px;">/100 БАЛІВ</div>
+      </div>
+      <div class="score-info">
+        <div class="score-level"  id="scoreLevel"></div>
+        <div class="score-verdict" id="scoreVerdict"></div>
+      </div>
+    </div>
+
+    <div class="section-title">// КРИТЕРІЇ ОЦІНЮВАННЯ</div>
+    <div class="criteria-grid" id="criteriaGrid"></div>
+
+    <div class="result-section">
+      <div class="res-label">// ДЕТАЛЬНИЙ АНАЛІЗ</div>
+      <div class="res-content" id="analysisText"></div>
+    </div>
+
+    <div class="result-section">
+      <div class="res-label">// СИЛЬНІ / СЛАБКІ СТОРОНИ</div>
+      <div class="pros-cons">
+        <div class="pc-box pros">
+          <div class="pc-title">// СИЛЬНІ СТОРОНИ</div>
+          <ul class="pc-list" id="prosList"></ul>
+        </div>
+        <div class="pc-box cons">
+          <div class="pc-title">// СЛАБКІ СТОРОНИ</div>
+          <ul class="pc-list" id="consList"></ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="result-section">
+      <div class="res-label">// ПОКРАЩЕНИЙ ВАРІАНТ ПРОМПТУ</div>
+      <div class="improved-box" id="improvedPrompt">
+        <button class="copy-btn" onclick="copyImproved()">КОПІЮВАТИ</button>
+        <div id="improvedText"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="history-wrap" id="historyWrap" style="display:none">
+    <div class="section-title">// ІСТОРІЯ СПРОБ</div>
+    <div id="historyList"></div>
+  </div>
+</div>
+
+<script>
+// PARTICLES
+(function(){
+  var p=document.getElementById('particles');
+  for(var i=0;i<35;i++){
+    var d=document.createElement('div');
+    d.className='particle';
+    d.style.left=Math.random()*100+'vw';
+    d.style.animationDuration=(10+Math.random()*20)+'s';
+    d.style.animationDelay=(-Math.random()*20)+'s';
+    d.style.setProperty('--drift',(Math.random()*80-40)+'px');
+    var sz=Math.random()>0.7?3:2;
+    d.style.width=sz+'px'; d.style.height=sz+'px';
+    d.style.background=Math.random()>0.6?'#ffb700':'#ffd460';
+    p.appendChild(d);
+  }
+})();
+
+document.getElementById('sessionLabel').textContent=String(Math.floor(Math.random()*999)+1).padStart(3,'0');
+
+var TASKS=[
+  {
+    id:'contract',
+    num:'01',
+    title:'Розірвання договору поставки та стягнення збитків',
+    tag:'ДОГОВІР ПОСТАВКИ',
+    tagClass:'tag-contract',
+    desc:'ТОВ "Альфа" (постачальник) уклало договір поставки обладнання з ПрАТ "Бета" (покупець) на суму 3,2 млн грн. Покупець отримав товар, але оплатив лише 40%. Решту 60% не сплачено вже 180 днів. Постачальник вимагає розірвання договору, повернення решти товару або стягнення боргу, пені (0,5% на день) та 20% штрафу. Покупець посилається на форс-мажор через воєнний стан.',
+    goal:'Складіть промпт для ШІ, щоб отримати правовий аналіз підстав для розірвання договору (ст. 651-653 ЦКУ), оцінку аргументу про форс-мажор, розрахунок пені та штрафу, а також структуру резолютивної частини рішення.'
+  },
+  {
+    id:'corp',
+    num:'02',
+    title:'Корпоративний спір: оскарження рішення загальних зборів',
+    tag:'КОРПОРАТИВНЕ',
+    tagClass:'tag-corp',
+    desc:'Міноритарний акціонер (12% акцій) ПАТ оскаржує рішення загальних зборів про додаткову емісію акцій, яка розмила його частку до 4%. Збори скликано без належного повідомлення позивача. Відповідач стверджує, що повідомлення надіслано поштою за зареєстрованою адресою. Позивач каже, що фактично мешкає за іншою адресою, яку повідомляв усно.',
+    goal:'Складіть промпт для ШІ, щоб отримати аналіз підстав недійсності рішення зборів (ЗУ "Про АТ", ГПК), правову позицію щодо належного повідомлення та практику КГС ВС з подібних спорів.'
+  },
+  {
+    id:'bankrupt',
+    num:'03',
+    title:'Банкрутство: визнання правочину недійсним',
+    tag:'БАНКРУТСТВО',
+    tagClass:'tag-bankrupt',
+    desc:'У справі про банкрутство ТОВ "Гамма" арбітражний керуючий оскаржує договір купівлі-продажу нерухомості, укладений боржником за 6 місяців до відкриття провадження. Майно продано за ціною на 40% нижче ринкової пов\'язаній особі (директору). Покупець стверджує про добросовісність та незалежну оцінку майна.',
+    goal:'Складіть промпт для ШІ, щоб отримати аналіз підстав для визнання правочину недійсним (КУзПБ, ст. 42), ознаки пов\'язаності осіб, стандарт доказування та позицію судової практики щодо підозрілих правочинів.'
+  },
+  {
+    id:'ip',
+    num:'04',
+    title:'Захист прав інтелектуальної власності: копіювання програмного забезпечення',
+    tag:'ПРАВА ІВ',
+    tagClass:'tag-ip',
+    desc:'IT-компанія "Дельта" виявила, що конкурент незаконно використовує її систему управління складом (SaaS) без ліцензії — встановив піратську копію для 200 користувачів. Позивач вимагає компенсацію 500 000 грн, заборону використання та публічне вибачення. Відповідач стверджує, що самостійно розробив схоже ПЗ.',
+    goal:'Складіть промпт для ШІ, щоб отримати аналіз підстав захисту авторських прав на ПЗ (ЗУ "Про авторське право"), способи доказування копіювання, розрахунок компенсації та можливість забезпечувальних заходів.'
+  },
+  {
+    id:'enforce',
+    num:'05',
+    title:'Стягнення заборгованості: оскарження дій виконавця',
+    tag:'ВИКОНАННЯ',
+    tagClass:'tag-enforce',
+    desc:'За виконавчим листом господарського суду стягувач намагається виконати рішення про стягнення 1,8 млн грн з ТОВ "Епсілон". Приватний виконавець накладає арешт на рахунки, але боржник стверджує, що кошти на рахунку є цільовим фінансуванням від міжнародного донора і не підлягають арешту. Стягувач заперечує.',
+    goal:'Складіть промпт для ШІ, щоб отримати аналіз правомірності арешту коштів цільового фінансування (ЗУ "Про виконавче провадження"), підстави для оскарження дій виконавця та судову практику з цього питання.'
+  }
+];
+
+var selectedTask=null, attempts=0, history=[];
+
+// RENDER TASKS
+var grid=document.getElementById('tasksGrid');
+TASKS.forEach(function(t){
+  var btn=document.createElement('div');
+  btn.className='task-btn'; btn.id='task-'+t.id;
+  btn.innerHTML='<div class="task-num">ЗАВДАННЯ '+t.num+'</div><div class="task-title">'+t.title+'</div><span class="task-tag '+t.tagClass+'">'+t.tag+'</span>';
+  btn.onclick=function(){ selectTask(t); };
+  grid.appendChild(btn);
+});
+
+function selectTask(t){
+  selectedTask=t;
+  document.querySelectorAll('.task-btn').forEach(function(b){ b.classList.remove('active'); });
+  document.getElementById('task-'+t.id).classList.add('active');
+  document.getElementById('descText').textContent=t.desc;
+  document.getElementById('descGoal').textContent=t.goal;
+  document.getElementById('taskDesc').classList.add('show');
+  document.getElementById('resultPanel').classList.remove('show');
+  playClick();
+}
+
+// CHAR COUNTER
+document.getElementById('promptField').addEventListener('input',function(){
+  document.getElementById('charCount').textContent=this.value.length;
+});
+
+function insertTip(text){
+  var f=document.getElementById('promptField');
+  if(f.value && !f.value.endsWith('\n')) f.value+='\n';
+  f.value+=text+' ';
+  f.focus();
+  document.getElementById('charCount').textContent=f.value.length;
+  playClick();
+}
+
+// AUDIO
+var actx;
+function getActx(){ if(!actx) actx=new(window.AudioContext||window.webkitAudioContext)(); return actx; }
+function beep(freq,dur,type,vol){
+  try{
+    var c=getActx(),o=c.createOscillator(),g=c.createGain();
+    o.connect(g); g.connect(c.destination);
+    o.type=type||'square'; o.frequency.value=freq;
+    g.gain.setValueAtTime(vol||0.06,c.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001,c.currentTime+dur);
+    o.start(); o.stop(c.currentTime+dur);
+  }catch(e){}
+}
+function playClick()  { beep(700,0.04,'square',0.04); }
+function playSuccess(){ beep(523,0.1,'sine',0.08); setTimeout(function(){beep(659,0.1,'sine',0.08);},100); setTimeout(function(){beep(880,0.15,'sine',0.08);},200); }
+function playError()  { beep(220,0.15,'sawtooth',0.06); setTimeout(function(){beep(180,0.15,'sawtooth',0.06);},150); }
+
+// LOADING
+var stepTimer;
+function startLoadingSteps(){
+  var steps=['step1','step2','step3','step4','step5']; var i=0;
+  steps.forEach(function(s){ document.getElementById(s).className='load-step'; });
+  function tick(){
+    if(i<steps.length){
+      if(i>0) document.getElementById(steps[i-1]).className='load-step done';
+      document.getElementById(steps[i]).className='load-step active';
+      beep(380+i*55,0.05,'sine',0.04); i++;
+      stepTimer=setTimeout(tick,800);
+    }
+  }
+  tick();
+}
+
+function clearAll(){
+  document.getElementById('promptField').value='';
+  document.getElementById('charCount').textContent='0';
+  document.getElementById('resultPanel').classList.remove('show');
+  playClick();
+}
+
+function copyImproved(){
+  navigator.clipboard.writeText(document.getElementById('improvedText').textContent).then(function(){
+    var btn=document.querySelector('.copy-btn');
+    btn.textContent='СКОПІЙОВАНО!';
+    setTimeout(function(){ btn.textContent='КОПІЮВАТИ'; },2000);
+    beep(660,0.1,'sine',0.06);
+  });
+}
+
+function getScoreClass(n){ if(n>=80) return 'score-100'; if(n>=60) return 'score-80'; if(n>=40) return 'score-60'; return 'score-low'; }
+function getFillClass(n) { if(n>=80) return 'fill-great'; if(n>=60) return 'fill-good'; if(n>=40) return 'fill-ok'; return 'fill-bad'; }
+function getCritColor(n){ return n>=80?'var(--green)':n>=60?'var(--gold)':n>=40?'var(--gold2)':'var(--red)'; }
+
+function parseJSON(text){
+  var clean=text.replace(/```json/g,'').replace(/```/g,'').trim();
+  try{ return JSON.parse(clean); }catch(e){
+    var m=clean.match(/\{[\s\S]*\}/);
+    if(m){ try{ return JSON.parse(m[0]); }catch(e2){ return null; } }
+    return null;
+  }
+}
+
+function renderResult(data){
+  var score=data.total_score||0;
+  var sb=document.getElementById('scoreBig');
+  sb.className='score-big '+getScoreClass(score);
+  var displayed=0;
+  var iv=setInterval(function(){
+    displayed+=2; if(displayed>=score){ displayed=score; clearInterval(iv); playSuccess(); }
+    sb.textContent=displayed;
+  },20);
+
+  document.getElementById('scoreLevel').textContent=data.level||'';
+  document.getElementById('scoreVerdict').textContent=data.verdict||'';
+
+  var cg=document.getElementById('criteriaGrid'); cg.innerHTML='';
+  (data.criteria||[]).forEach(function(c){
+    var div=document.createElement('div'); div.className='criterion';
+    div.innerHTML='<div class="crit-name">'+c.name+'</div><div class="crit-score-row"><div class="crit-num" style="color:'+getCritColor(c.score)+'">'+c.score+'</div><div class="crit-bar"><div class="crit-fill '+getFillClass(c.score)+'" style="width:0%"></div></div></div><div class="crit-comment">'+c.comment+'</div>';
+    cg.appendChild(div);
+    setTimeout(function(){ div.querySelector('.crit-fill').style.width=c.score+'%'; },100);
+  });
+
+  document.getElementById('analysisText').textContent=data.analysis||'';
+
+  var pl=document.getElementById('prosList'); pl.innerHTML='';
+  (data.pros||[]).forEach(function(p){ var li=document.createElement('li');li.textContent=p;pl.appendChild(li); });
+  var cl=document.getElementById('consList'); cl.innerHTML='';
+  (data.cons||[]).forEach(function(c){ var li=document.createElement('li');li.textContent=c;cl.appendChild(li); });
+
+  document.getElementById('improvedText').textContent=data.improved_prompt||'';
+  document.getElementById('resultPanel').classList.add('show');
+  document.getElementById('resultPanel').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function addHistory(task,score,prompt){
+  attempts++;
+  document.getElementById('attemptCount').textContent=attempts;
+  history.unshift({task:task.title,score:score,prompt:prompt,time:new Date().toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit'})});
+  var hw=document.getElementById('historyWrap'), hl=document.getElementById('historyList');
+  hw.style.display='block'; hl.innerHTML='';
+  history.slice(0,5).forEach(function(h){
+    var d=document.createElement('div'); d.className='history-item';
+    var sc=h.score>=80?'var(--green)':h.score>=60?'var(--gold)':h.score>=40?'var(--gold2)':'var(--red)';
+    d.innerHTML='<span class="hist-score" style="color:'+sc+'">'+h.score+'</span><span class="hist-task">'+h.task+' — '+h.prompt.substring(0,60)+'...</span><span class="hist-time">'+h.time+'</span>';
+    hl.appendChild(d);
+  });
+}
+
+// ── LOCAL SCORING ENGINE (no API needed) ──────────────────────────────────
+
+function scorePrompt(prompt, task) {
+  var p = prompt.toLowerCase();
+  var words = prompt.trim().split(/\s+/).length;
+  var chars = prompt.length;
+
+  // ── 1. РОЛЬ ТА КОНТЕКСТ (0-100) ──
+  var roleScore = 0;
+  var roleComment = '';
+  var roleKw = ['суддя','господарськ','суд','юрист','правник','фахівець','експерт','спеціаліст'];
+  var roleHits = roleKw.filter(function(k){ return p.includes(k); }).length;
+  if (roleHits >= 3) roleScore = 90;
+  else if (roleHits === 2) roleScore = 70;
+  else if (roleHits === 1) roleScore = 45;
+  else roleScore = 15;
+  if (p.includes('ти ') || p.includes('ти—') || p.includes('ти-')) roleScore = Math.min(100, roleScore + 10);
+  roleComment = roleScore >= 80 ? 'Роль ШІ чітко визначена, контекст господарського судочинства присутній.' :
+                roleScore >= 50 ? 'Роль частково вказана, але бракує уточнення юрисдикції.' :
+                'Роль ШІ не визначена — додайте хто саме має відповідати і в якому контексті.';
+
+  // ── 2. ЧІТКІСТЬ ЗАВДАННЯ (0-100) ──
+  var taskScore = 0;
+  var taskKw = ['проаналізуй','визнач','розрахуй','поясни','сформулюй','оціни','підготуй','склади','надай','перевір','встанови','обґрунтуй','вкажи'];
+  var taskHits = taskKw.filter(function(k){ return p.includes(k); }).length;
+  if (taskHits >= 3) taskScore = 92;
+  else if (taskHits === 2) taskScore = 72;
+  else if (taskHits === 1) taskScore = 50;
+  else taskScore = 20;
+  // Чи є конкретний опис фактів справи?
+  var hasFacts = chars > 300 || p.includes('позивач') || p.includes('відповідач') || p.includes('сума') || p.includes('грн') || p.includes('договір');
+  if (hasFacts) taskScore = Math.min(100, taskScore + 10);
+  var taskComment = taskScore >= 80 ? 'Завдання сформульовано чітко, є конкретні дієслова-інструкції.' :
+                   taskScore >= 50 ? 'Завдання є, але потребує більшої конкретики у формулюванні.' :
+                   'Завдання нечітке — вкажіть конкретно, що саме має зробити ШІ.';
+
+  // ── 3. НОРМИ ГПК/ГКУ (0-100) ──
+  var normScore = 0;
+  var normKw = ['гпк','гку','господарськ','верховн','кгс','вс','постанов','кодекс','стаття','ст.','закон','норм','судова практика','практик'];
+  var normHits = normKw.filter(function(k){ return p.includes(k); }).length;
+  var specificNorms = ['ст.','стаття','ч.','пункт','закон україни','гпк україни','гку','кузпб','цку'];
+  var specificHits = specificNorms.filter(function(k){ return p.includes(k); }).length;
+  normScore = Math.min(100, normHits * 14 + specificHits * 8);
+  if (normScore < 10) normScore = 10;
+  var normComment = normScore >= 80 ? 'Відмінно: промпт містить посилання на конкретні норми та судову практику.' :
+                   normScore >= 50 ? 'Є загальні згадки про законодавство, але бракує конкретних статей чи норм.' :
+                   'Відсутні посилання на норми ГПК/ГКУ — додайте конкретні статті або вказівку їх використати.';
+
+  // ── 4. ФОРМАТ ВІДПОВІДІ (0-100) ──
+  var fmtScore = 0;
+  var fmtKw = ['формат','структур','пункт','розділ','висновок','рішення','мотивувальн','резолютивн','нумерова','перелік','таблиц','список','оформ'];
+  var fmtHits = fmtKw.filter(function(k){ return p.includes(k); }).length;
+  if (fmtHits >= 3) fmtScore = 90;
+  else if (fmtHits === 2) fmtScore = 68;
+  else if (fmtHits === 1) fmtScore = 42;
+  else fmtScore = 15;
+  var fmtComment = fmtScore >= 80 ? 'Формат відповіді чітко задано — ШІ розуміє, як структурувати результат.' :
+                  fmtScore >= 50 ? 'Є натяки на бажаний формат, але варто вказати структуру явніше.' :
+                  'Формат відповіді не вказано — додайте, у якому вигляді потрібен результат.';
+
+  // ── 5. ПОВНОТА ЗАПИТУ (0-100) ──
+  var fullScore = 0;
+  // Довжина промпту як сигнал повноти
+  if (words >= 80) fullScore = 90;
+  else if (words >= 50) fullScore = 75;
+  else if (words >= 30) fullScore = 55;
+  else if (words >= 15) fullScore = 35;
+  else fullScore = 15;
+  // Бонус за наявність конкретних деталей справи
+  var detailKw = ['позивач','відповідач','договір','сума','грн','дата','строк','доказ','свідок','майно','рахунок'];
+  var detailHits = detailKw.filter(function(k){ return p.includes(k); }).length;
+  fullScore = Math.min(100, fullScore + detailHits * 3);
+  var fullComment = fullScore >= 80 ? 'Запит повний, містить достатньо деталей для якісної відповіді ШІ.' :
+                   fullScore >= 50 ? 'Запит середньої повноти — додайте більше деталей про факти справи.' :
+                   'Запит занадто короткий або загальний. ШІ потребує більше контексту для корисної відповіді.';
+
+  // ── ЗАГАЛЬНИЙ БАЛ ──
+  var total = Math.round((roleScore * 0.2) + (taskScore * 0.25) + (normScore * 0.25) + (fmtScore * 0.15) + (fullScore * 0.15));
+
+  // ── РІВЕНЬ ──
+  var level = total >= 80 ? 'ЕКСПЕРТ' : total >= 60 ? 'ПРОСУНУТИЙ' : total >= 40 ? 'СЕРЕДНІЙ' : 'ПОЧАТКІВЕЦЬ';
+
+  // ── ВЕРДИКТ ──
+  var verdict = total >= 80 ? 'Промпт професійного рівня — структурований, з чіткою роллю та нормами права.' :
+               total >= 60 ? 'Гарний промпт з потенціалом: є основа, але є що вдосконалити.' :
+               total >= 40 ? 'Базовий промпт — ШІ зрозуміє завдання, але відповідь буде загальною.' :
+               'Промпт потребує суттєвого доопрацювання для ефективної роботи з ШІ.';
+
+  // ── СИЛЬНІ СТОРОНИ ──
+  var pros = [];
+  if (roleScore >= 70) pros.push('Роль ШІ визначена в господарсько-правовому контексті');
+  if (taskScore >= 70) pros.push('Завдання сформульовано конкретними дієсловами-інструкціями');
+  if (normScore >= 70) pros.push('Є посилання на норми законодавства або судову практику');
+  if (fmtScore >= 70) pros.push('Вказано бажаний формат і структуру відповіді');
+  if (fullScore >= 70) pros.push('Промпт достатньо детальний і інформативний');
+  if (hasFacts)        pros.push('Наведено конкретні факти та обставини справи');
+  if (pros.length === 0) pros.push('Є базовий намір отримати юридичну аналітику');
+  pros = pros.slice(0, 3);
+
+  // ── СЛАБКІ СТОРОНИ ──
+  var cons = [];
+  if (roleScore < 60)  cons.push('Не визначено роль ШІ та контекст господарської юрисдикції');
+  if (taskScore < 60)  cons.push('Завдання нечітке — відсутні конкретні дієслова-інструкції');
+  if (normScore < 60)  cons.push('Відсутні посилання на норми ГПК/ГКУ чи практику КГС ВС');
+  if (fmtScore < 60)   cons.push('Не вказано бажаний формат і структуру відповіді ШІ');
+  if (fullScore < 60)  cons.push('Промпт занадто короткий або не містить деталей справи');
+  if (!hasFacts)       cons.push('Відсутній конкретний фактичний контекст (сторони, суми, строки)');
+  if (cons.length === 0) cons.push('Незначні можливості для вдосконалення формулювань');
+  cons = cons.slice(0, 3);
+
+  // ── ДЕТАЛЬНИЙ АНАЛІЗ ──
+  var analysis = 'Промпт оцінено за 5 критеріями господарсько-правового промпт-інжинірингу. ';
+  if (total >= 75) {
+    analysis += 'Загалом промпт демонструє розуміння принципів ефективної взаємодії з ШІ у юридичному контексті. ';
+  } else if (total >= 50) {
+    analysis += 'Промпт має базову структуру, але потребує збагачення юридичною специфікою. ';
+  } else {
+    analysis += 'Промпт поки що занадто загальний для отримання якісного юридичного аналізу. ';
+  }
+  if (normScore < 50) analysis += 'Ключова прогалина — відсутність посилань на норми ГПК України та практику Касаційного господарського суду ВС, що суттєво знижує цінність відповіді ШІ. ';
+  if (fmtScore < 50)  analysis += 'Не задано формат відповіді — без цього ШІ може надати нераціонально структурований результат. ';
+  if (total >= 60)    analysis += 'Для досягнення рівня "Експерт" рекомендується додати конкретні статті ГПК/ГКУ та чітку структуру очікуваної відповіді.';
+  else                analysis += 'Рекомендується переписати промпт із зазначенням ролі судді, фактів справи, потрібних норм та формату відповіді.';
+
+  // ── ПОКРАЩЕНИЙ ПРОМПТ (шаблонний, адаптований до завдання) ──
+  var improved = 'Ти — досвідчений суддя господарського суду України з глибоким знанням ГПК України та Господарського кодексу України. Твої відповіді ґрунтуються на чинному законодавстві та практиці Касаційного господарського суду у складі Верховного Суду.\n\n';
+  improved += 'ОБСТАВИНИ СПРАВИ:\n' + task.desc + '\n\n';
+  improved += 'ЗАВДАННЯ:\n' + task.goal + '\n\n';
+  improved += 'ВИМОГИ ДО ВІДПОВІДІ:\n';
+  improved += '1. Встановлені факти та їх правова кваліфікація\n';
+  improved += '2. Застосовні норми ГПК України та ГКУ із зазначенням конкретних статей\n';
+  improved += '3. Посилання на релевантні постанови КГС ВС або правові позиції ВС\n';
+  improved += '4. Правовий висновок з обґрунтуванням\n';
+  improved += '5. Структура резолютивної/мотивувальної частини рішення\n\n';
+  improved += 'Відповідай структуровано, по пунктах. Якщо є кілька правових позицій — наведи їх окремо з аргументами за/проти.';
+
+  return {
+    total_score: total,
+    level: level,
+    verdict: verdict,
+    criteria: [
+      { name: 'РОЛЬ ТА КОНТЕКСТ',   score: roleScore, comment: roleComment },
+      { name: 'ЧІТКІСТЬ ЗАВДАННЯ',  score: taskScore, comment: taskComment },
+      { name: 'НОРМИ ГПК/ГКУ',      score: normScore, comment: normComment },
+      { name: 'ФОРМАТ ВІДПОВІДІ',   score: fmtScore,  comment: fmtComment  },
+      { name: 'ПОВНОТА ЗАПИТУ',     score: fullScore, comment: fullComment  }
+    ],
+    analysis: analysis,
+    pros: pros,
+    cons: cons,
+    improved_prompt: improved
+  };
+}
+
+function analyze(){
+  if(!selectedTask){ alert('Оберіть завдання!'); return; }
+  var prompt=document.getElementById('promptField').value.trim();
+  if(prompt.length<10){ alert('Промпт надто короткий. Введіть хоча б кілька речень.'); return; }
+
+  document.getElementById('resultPanel').classList.remove('show');
+  document.getElementById('loading').classList.add('show');
+  document.getElementById('btnAnalyze').disabled=true;
+  startLoadingSteps();
+
+  // Simulate processing delay for UX, then score locally
+  setTimeout(function(){
+    clearTimeout(stepTimer);
+    document.getElementById('loading').classList.remove('show');
+    document.getElementById('btnAnalyze').disabled=false;
+
+    var result = scorePrompt(prompt, selectedTask);
+    renderResult(result);
+    addHistory(selectedTask, result.total_score, prompt);
+  }, 4200);
+}
+</script>
+</body>
+</html>
